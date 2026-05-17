@@ -30,8 +30,21 @@ export function loadProject(tsconfigPath: string, rootDir?: string): LoadResult 
     throw new Error(`Failed to read tsconfig: ${msg}`);
   }
 
+  // When allowJs is enabled but include patterns only cover .ts/.tsx,
+  // add .js/.jsx patterns so JS files are picked up by the compiler.
+  const config = configFile.config;
+  if (config.compilerOptions?.allowJs) {
+    const include: string[] = config.include || [];
+    const hasJsPattern = include.some(
+      (p: string) => p.includes("*.js") || p.includes("*.jsx")
+    );
+    if (!hasJsPattern) {
+      config.include = [...include, "**/*.js", "**/*.jsx"];
+    }
+  }
+
   const parsed = ts.parseJsonConfigFileContent(
-    configFile.config,
+    config,
     ts.sys,
     resolvedRoot
   );

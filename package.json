@@ -1,16 +1,42 @@
 {
   "name": "ts-callgraph",
   "version": "0.1.0",
-  "description": "TypeScript call graph extraction for scout — symbols, edges, and stable IDs via the TypeScript Compiler API",
+  "description": "Extract symbols and call edges from TypeScript projects using the TypeScript Compiler API",
+  "author": "Andreas Urech",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/urechandro/ts-callgraph.git"
+  },
+  "homepage": "https://github.com/urechandro/ts-callgraph#readme",
+  "bugs": {
+    "url": "https://github.com/urechandro/ts-callgraph/issues"
+  },
+  "keywords": [
+    "typescript",
+    "callgraph",
+    "call-graph",
+    "static-analysis",
+    "ast",
+    "symbols",
+    "mcp",
+    "scout"
+  ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
     "ts-callgraph": "dist/cli.js"
   },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "typescript": "^5.5.0"
