@@ -14,7 +14,7 @@ function main(): void {
   }
 
   try {
-    const load = loadProject(args.tsconfig, args.root);
+    const load = loadProject(args.tsconfig, args.root, args.exclude);
     const symbols = extractSymbols(load);
     const edges = extractEdges(load, symbols);
 

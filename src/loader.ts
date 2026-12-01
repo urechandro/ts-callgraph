@@ -12,9 +12,11 @@ export interface LoadResult {
 /**
  * Loads a TypeScript project from a tsconfig.json path.
  * Returns the program, type checker, and filtered source files
- * (excludes node_modules and .d.ts files).
+ * (excludes node_modules, .d.ts files, and paths containing any `exclude` pattern).
+ * `rootDir` only scopes the output and its IDs; the tsconfig's include globs
+ * and path aliases always resolve against the tsconfig's own directory.
  */
-export function loadProject(tsconfigPath: string, rootDir?: string): LoadResult {
+export function loadProject(tsconfigPath: string, rootDir?: string, exclude: string[] = []): LoadResult {
   const configPath = path.resolve(tsconfigPath);
   if (!fs.existsSync(configPath)) {
     throw new Error(`tsconfig not found: ${configPath}`);
@@ -46,7 +48,7 @@ export function loadProject(tsconfigPath: string, rootDir?: string): LoadResult 
   const parsed = ts.parseJsonConfigFileContent(
     config,
     ts.sys,
-    resolvedRoot
+    path.dirname(configPath)
   );
 
   if (parsed.errors.length > 0) {
@@ -66,6 +68,8 @@ export function loadProject(tsconfigPath: string, rootDir?: string): LoadResult 
       if (filePath.includes("node_modules")) return false;
       if (filePath.endsWith(".d.ts")) return false;
       if (!filePath.startsWith(resolvedRoot)) return false;
+      const relative = path.relative(resolvedRoot, filePath);
+      if (exclude.some((pattern) => pattern && relative.includes(pattern))) return false;
       return true;
     });
 
